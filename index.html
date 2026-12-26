@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CodeGuard Pro">
+  <meta name="description" content="Full-stack mobile-ready Progressive Web App for validating HTML, CSS, JavaScript, jQuery, and PHP code.">
+  <title>CodeGuard Pro — HTML, CSS, JS, jQuery &amp; PHP Validator</title>
+
+  <!-- Inline Web App Manifest Data URI for PWA / Android Installability -->
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22CodeGuard%20Pro%20%E2%80%94%20Full-Stack%20Code%20Validator%22%2C%22short_name%22%3A%22CodeGuard%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f19%22%2C%22theme_color%22%3A%22%236366f1%22%2C%22orientation%22%3A%22any%22%7D">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+
+    /* Synchronized Editor Metrics */
+    .editor-metrics {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 21px;
+      letter-spacing: 0px;
+      tab-size: 2;
+      -moz-tab-size: 2;
+    }
+
+    #code-textarea {
+      caret-color: #818cf8;
+      resize: none;
+      outline: none;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+      overflow-y: scroll;
+    }
+
+    #line-gutter {
+      user-select: none;
+      overflow: hidden;
+    }
+
+    @keyframes pulseHighlight {
+      0% { background-color: rgba(129, 140, 248, 0.42); }
+      100% { background-color: rgba(129, 140, 248, 0.16); }
+    }
+
+    .line-highlight-active {
+      animation: pulseHighlight 0.85s ease-out forwards;
+      border-left: 3px solid #818cf8;
+    }
+
+    /* Mobile safe area spacing */
+    @supports (padding: max(0px)) {
+      .mobile-bottom-nav {
+        padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, Fira Code, Menlo, Monaco, Consolas, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-16{bottom:4rem}.right-4{right:1rem}.left-0{left:0px}.right-0{right:0px}.right-2{right:0.5rem}.right-\[22\%\]{right:22%}.top-1\.5{top:0.375rem}.z-30{z-index:30}.z-\[60\]{z-index:60}.z-10{z-index:10}.z-50{z-index:50}.mt-0\.5{margin-top:0.125rem}.mt-3{margin-top:0.75rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mr-1{margin-right:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-4{height:1rem}.h-9{height:2.25rem}.h-screen{height:100vh}.h-3\.5{height:0.875rem}.h-\[21px\]{height:21px}.h-full{height:100%}.h-5{height:1.25rem}.h-3{height:0.75rem}.max-h-24{max-height:6rem}.max-h-36{max-height:9rem}.max-h-\[90vh\]{max-height:90vh}.w-4{width:1rem}.w-9{width:2.25rem}.w-3\.5{width:0.875rem}.w-full{width:100%}.w-5{width:1.25rem}.w-3{width:0.75rem}.min-w-0{min-width:0px}.min-w-\[3rem\]{min-width:3rem}.min-w-\[50px\]{min-width:50px}.min-w-\[54px\]{min-width:54px}.min-w-\[58px\]{min-width:58px}.max-w-lg{max-width:32rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-rotate-90{--tw-rotate:-90deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.select-text{-webkit-user-select:text;user-select:text}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.appearance-none{-webkit-appearance:none;appearance:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-0\.5{gap:0.125rem}.gap-3\.5{gap:0.875rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-sm{border-radius:0.125rem}.border{border-width:1px}.border-0{border-width:0px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-dashed{border-style:dashed}.border-fuchsia-400\/30{border-color:rgb(232 121 249 / 0.3)}.border-indigo-800\/80{border-color:rgb(55 48 163 / 0.8)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-amber-900\/70{border-color:rgb(120 53 15 / 0.7)}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70 / var(--tw-border-opacity, 1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.border-indigo-800{--tw-border-opacity:1;border-color:rgb(55 48 163 / var(--tw-border-opacity, 1))}.border-indigo-800\/70{border-color:rgb(55 48 163 / 0.7)}.border-rose-900\/70{border-color:rgb(136 19 55 / 0.7)}.border-sky-900\/70{border-color:rgb(12 74 110 / 0.7)}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-transparent{border-color:transparent}.border-amber-800{--tw-border-opacity:1;border-color:rgb(146 64 14 / var(--tw-border-opacity, 1))}.border-purple-800{--tw-border-opacity:1;border-color:rgb(107 33 168 / var(--tw-border-opacity, 1))}.border-rose-800{--tw-border-opacity:1;border-color:rgb(159 18 57 / var(--tw-border-opacity, 1))}.border-sky-800{--tw-border-opacity:1;border-color:rgb(7 89 133 / var(--tw-border-opacity, 1))}.border-violet-800{--tw-border-opacity:1;border-color:rgb(91 33 182 / var(--tw-border-opacity, 1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-l-amber-500{--tw-border-opacity:1;border-left-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-l-rose-500{--tw-border-opacity:1;border-left-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.border-l-sky-500{--tw-border-opacity:1;border-left-color:rgb(14 165 233 / var(--tw-border-opacity, 1))}.bg-\[\#090d16\]{--tw-bg-opacity:1;background-color:rgb(9 13 22 / var(--tw-bg-opacity, 1))}.bg-\[\#0d1117\]{--tw-bg-opacity:1;background-color:rgb(13 17 23 / var(--tw-bg-opacity, 1))}.bg-\[\#111622\]{--tw-bg-opacity:1;background-color:rgb(17 22 34 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-950{--tw-bg-opacity:1;background-color:rgb(30 27 75 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-\[\#090d13\]{--tw-bg-opacity:1;background-color:rgb(9 13 19 / var(--tw-bg-opacity, 1))}.bg-\[\#111622\]\/70{background-color:rgb(17 22 34 / 0.7)}.bg-amber-950\/60{background-color:rgb(69 26 3 / 0.6)}.bg-emerald-950{--tw-bg-opacity:1;background-color:rgb(2 44 34 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-indigo-950\/80{background-color:rgb(30 27 75 / 0.8)}.bg-rose-950\/60{background-color:rgb(76 5 25 / 0.6)}.bg-sky-950\/60{background-color:rgb(8 47 73 / 0.6)}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3 / var(--tw-bg-opacity, 1))}.bg-purple-950{--tw-bg-opacity:1;background-color:rgb(59 7 100 / var(--tw-bg-opacity, 1))}.bg-rose-950{--tw-bg-opacity:1;background-color:rgb(76 5 25 / var(--tw-bg-opacity, 1))}.bg-sky-950{--tw-bg-opacity:1;background-color:rgb(8 47 73 / var(--tw-bg-opacity, 1))}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-violet-950{--tw-bg-opacity:1;background-color:rgb(46 16 101 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-fuchsia-600{--tw-gradient-from:#c026d3 var(--tw-gradient-from-position);--tw-gradient-to:rgb(192 38 211 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-fuchsia-500{--tw-gradient-from:#d946ef var(--tw-gradient-from-position);--tw-gradient-to:rgb(217 70 239 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-violet-500{--tw-gradient-to:rgb(139 92 246 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #8b5cf6 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-fuchsia-600{--tw-gradient-to:#c026d3 var(--tw-gradient-to-position)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-1\.5{padding:0.375rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-2{padding:0.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-4{padding-left:1rem;padding-right:1rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.pb-0\.5{padding-bottom:0.125rem}.pl-2\.5{padding-left:0.625rem}.pr-7{padding-right:1.75rem}.pt-1\.5{padding-top:0.375rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, Fira Code, Menlo, Monaco, Consolas, monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-300\/80{color:rgb(252 211 77 / 0.8)}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.text-rose-300\/80{color:rgb(253 164 175 / 0.8)}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-sky-300\/80{color:rgb(125 211 252 / 0.8)}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-orange-400{--tw-text-opacity:1;color:rgb(251 146 60 / var(--tw-text-opacity, 1))}.text-violet-400{--tw-text-opacity:1;color:rgb(167 139 250 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-violet-300{--tw-text-opacity:1;color:rgb(196 181 253 / var(--tw-text-opacity, 1))}.placeholder-slate-600::placeholder{--tw-placeholder-opacity:1;color:rgb(71 85 105 / var(--tw-placeholder-opacity, 1))}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-600\/20{--tw-shadow-color:rgb(5 150 105 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-fuchsia-600\/20{--tw-shadow-color:rgb(192 38 211 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/25{--tw-shadow-color:rgb(99 102 241 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/25{--tw-shadow-color:rgb(79 70 229 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-950\/70:hover{background-color:rgb(76 5 25 / 0.7)}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800\/70:hover{background-color:rgb(30 41 59 / 0.7)}.hover\:bg-slate-800\/80:hover{background-color:rgb(30 41 59 / 0.8)}.hover\:from-fuchsia-500:hover{--tw-gradient-from:#d946ef var(--tw-gradient-from-position);--tw-gradient-to:rgb(217 70 239 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-indigo-500:hover{--tw-gradient-to:#6366f1 var(--tw-gradient-to-position)}.hover\:text-rose-300:hover{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.hover\:text-slate-200:hover{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-0:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.active\:bg-emerald-700:active{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.active\:bg-indigo-700:active{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:select-auto{-webkit-user-select:auto;user-select:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-2{gap:0.5rem}.sm\:p-4{padding:1rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:pb-0{padding-bottom:0px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:block{display:block}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:bottom-5{bottom:1.25rem}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:w-1\/2{width:50%}.lg\:flex-none{flex:none}.lg\:flex-row{flex-direction:row}}</style></head>
+<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-16 lg:bottom-5 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Hidden File Input for Upload -->
+  <input type="file" id="file-upload-input" accept=".html,.htm,.css,.js,.mjs,.php,.phtml,.txt" class="hidden">
+
+  <!-- TOP HEADER -->
+  <header class="bg-[#111622] border-b border-slate-800/90 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-600 flex items-center justify-center text-white font-mono font-bold text-sm shadow-md shadow-indigo-500/25 shrink-0">
+        &lt;/&gt;
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">CodeGuard Pro</h1>
+          <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800/80">
+            HTML · CSS · JS · jQuery · PHP
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden md:block">Mobile-Ready Full-Stack Code Checker, Validator &amp; PWA Studio</p>
+      </div>
+    </div>
+
+    <!-- Primary Header Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Upload File -->
+      <button id="btn-upload" type="button" title="Upload .html, .css, .js, or .php file" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-medium px-2.5 sm:px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
+        <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"></path>
+        </svg>
+        <span class="hidden sm:inline">Upload</span>
+      </button>
+
+      <!-- Save File -->
+      <button id="btn-save" type="button" title="Save / Download current file" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-lg shadow-sm shadow-emerald-600/20 transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path>
+        </svg>
+        <span class="hidden sm:inline">Save</span>
+      </button>
+
+      <!-- Check Code CTA -->
+      <button id="btn-check" type="button" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm shadow-indigo-600/25 transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span>Check</span>
+      </button>
+
+      <!-- Prominent Install App / APK Button -->
+      <button id="btn-open-apk-modal" type="button" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-md shadow-fuchsia-600/20 border border-fuchsia-400/30 transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"></path>
+        </svg>
+        <span class="hidden sm:inline">Install App / APK</span>
+        <span class="sm:hidden">APK</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE (Responsive: Tabbed on Mobile, Split-Pane on Desktop) -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT PANE: CODE EDITOR -->
+    <section id="pane-editor" class="flex-1 lg:flex-none lg:w-1/2 flex flex-col border-r border-slate-800 bg-[#0d1117] overflow-hidden">
+      <!-- Mode Selector & Sample Bar -->
+      <div class="bg-[#090d16] border-b border-slate-800/90 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5 sm:pb-0" role="tablist" aria-label="Language Mode">
+          <button data-mode="auto" class="mode-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 transition cursor-pointer shrink-0">Auto-Detect</button>
+          <button data-mode="html" class="mode-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 transition cursor-pointer shrink-0">HTML</button>
+          <button data-mode="css" class="mode-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 transition cursor-pointer shrink-0">CSS</button>
+          <button data-mode="js" class="mode-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 transition cursor-pointer shrink-0">JS / jQuery</button>
+          <button data-mode="php" class="mode-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer shrink-0">PHP</button>
+        </div>
+
+        <div class="relative flex items-center shrink-0">
+          <select id="sample-select" aria-label="Load Sample Code" class="appearance-none bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-md pl-2.5 pr-7 py-1 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="fullstack-php">Sample: Full-Stack PHP + HTML + CSS + jQuery</option>
+            <option value="php-security">Sample: PHP Security &amp; Syntax Bugs</option>
+            <option value="html-errors">Sample: HTML Syntax, A11y &amp; SEO</option>
+            <option value="css-errors">Sample: CSS Typos &amp; Quality</option>
+            <option value="js-jquery-bugs">Sample: JS &amp; jQuery Deprecations</option>
+            <option value="valid-clean">Sample: Clean Valid HTML5</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Editor Toolbar -->
+      <div class="bg-[#111622] border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="detected-lang-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 border border-indigo-800/70 shrink-0">Mode: PHP</span>
+          <span id="active-filename" class="text-xs font-mono text-slate-300 truncate">clean.html</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-format" type="button" title="Format / Beautify" class="px-2 py-1 rounded text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Format</button>
+          <button id="btn-copy" type="button" title="Copy code" class="px-2 py-1 rounded text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Copy</button>
+          <button id="btn-clear" type="button" title="Clear editor" class="px-2 py-1 rounded text-[11px] font-medium bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 transition cursor-pointer">Clear</button>
+        </div>
+      </div>
+
+      <!-- Editor Canvas (Gutter + Textarea) -->
+      <div class="relative flex-1 flex overflow-hidden bg-[#0d1117]">
+        <div id="line-gutter" aria-hidden="true" class="editor-metrics py-3 px-2.5 text-right bg-[#090d13] text-slate-600 border-r border-slate-800/80 shrink-0 min-w-[3rem]"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div><div>38</div></div>
+        <div class="relative flex-1 h-full overflow-hidden">
+          <div id="active-line-marker" class="pointer-events-none absolute left-0 right-0 h-[21px] bg-indigo-500/15 hidden" style="top: 12px;"></div>
+          <textarea id="code-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste HTML, CSS, JavaScript, jQuery, or PHP code here — or upload a file..." class="editor-metrics relative z-10 w-full h-full py-3 px-3 bg-transparent text-slate-100 placeholder-slate-600 border-0 focus:ring-0 select-text"></textarea>
+        </div>
+      </div>
+
+      <!-- Editor Footer -->
+      <div class="bg-[#090d16] border-t border-slate-800 px-3 py-1.5 flex items-center justify-between text-[11px] font-mono text-slate-400 shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="editor-cursor-pos">Ln 4, Col 27</span>
+          <span id="stat-lines">38 lines</span>
+          <span id="stat-chars" class="hidden sm:inline">1 074 chars</span>
+        </div>
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+          <input type="checkbox" id="auto-check-toggle" checked="" class="rounded text-indigo-500 focus:ring-indigo-500 bg-slate-900 border-slate-700">
+          <span>Live Lint</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: ISSUES / PREVIEW / STATS (Desktop Split-Pane, Mobile Tabbed) -->
+    <section id="pane-results" class="hidden lg:flex flex-1 lg:w-1/2 flex-col bg-slate-950 overflow-hidden">
+      <!-- Desktop Right-Pane Tabs -->
+      <div class="hidden lg:flex bg-[#111622] border-b border-slate-800 px-4 pt-1.5 items-center justify-between shrink-0">
+        <div class="flex items-center gap-1" role="tablist">
+          <button data-rtab="issues" class="right-tab px-3 py-2 text-xs font-semibold border-b-2 border-indigo-400 text-indigo-400 flex items-center gap-1.5 cursor-pointer">
+            <span>Issues</span>
+            <span id="tab-badge-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-200 font-mono">0</span>
+          </button>
+          <button data-rtab="preview" class="right-tab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 cursor-pointer">
+            <span>Live Preview</span>
+          </button>
+          <button data-rtab="stats" class="right-tab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 cursor-pointer">
+            <span>Stats &amp; Outline</span>
+          </button>
+        </div>
+        <span id="last-checked-time" class="text-[11px] text-slate-500">Checked 15:31:32</span>
+      </div>
+
+      <!-- SUB-PANEL 1: ISSUES & DIAGNOSTICS -->
+      <div id="panel-issues" class="flex-1 flex flex-col overflow-hidden">
+        <!-- Score & Severity Strip -->
+        <div class="p-3 sm:p-4 bg-[#111622]/70 border-b border-slate-800 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="relative flex items-center justify-center shrink-0" style="width: 50px; height: 50px;">
+                <svg class="-rotate-90" viewBox="0 0 36 36" style="width: 50px; height: 50px;">
+                  <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                  <path id="score-ring" class="transition-all duration-500 text-emerald-500" stroke-dasharray="100, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                </svg>
+                <span id="score-value" class="absolute text-xs font-bold font-mono text-white">100</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="score-label" class="text-sm font-bold text-white">Validation Passed</h2>
+                  <span id="status-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">PASS</span>
+                </div>
+                <p id="score-sublabel" class="text-xs text-slate-400 mt-0.5">No syntax or security errors detected.</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <div class="px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-900/70 text-center min-w-[54px]">
+                <div id="count-errors" class="text-sm font-bold font-mono text-rose-400">0</div>
+                <div class="text-[10px] font-semibold uppercase text-rose-300/80">Errors</div>
+              </div>
+              <div class="px-2.5 py-1 rounded-lg bg-amber-950/60 border border-amber-900/70 text-center min-w-[58px]">
+                <div id="count-warnings" class="text-sm font-bold font-mono text-amber-400">0</div>
+                <div class="text-[10px] font-semibold uppercase text-amber-300/80">Warn</div>
+              </div>
+              <div class="px-2.5 py-1 rounded-lg bg-sky-950/60 border border-sky-900/70 text-center min-w-[50px]">
+                <div id="count-info" class="text-sm font-bold font-mono text-sky-400">0</div>
+                <div class="text-[10px] font-semibold uppercase text-sky-300/80">Info</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Tier Filters -->
+          <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1">
+              <button data-severity="all" class="sev-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white cursor-pointer">All</button>
+              <button data-severity="error" class="sev-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Errors</button>
+              <button data-severity="warning" class="sev-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Warnings</button>
+              <button data-severity="info" class="sev-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Info</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <button data-category="all" class="cat-pill px-2 py-1 rounded-md text-[11px] font-semibold bg-indigo-950 text-indigo-300 border border-indigo-800 cursor-pointer">All</button>
+              <button data-category="HTML" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 cursor-pointer">HTML</button>
+              <button data-category="CSS" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 cursor-pointer">CSS</button>
+              <button data-category="JS/jQuery" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 cursor-pointer">JS/jQ</button>
+              <button data-category="PHP" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 cursor-pointer">PHP</button>
+              <button data-category="A11y/SEO" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 cursor-pointer">A11y</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issue Cards Scroll List -->
+        <div id="issues-list" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5"><div class="text-center py-10 text-slate-400 text-xs border border-dashed border-slate-800 rounded-xl">No issues matching the current filters.</div></div>
+      </div>
+
+      <!-- SUB-PANEL 2: LIVE SANDBOXED PREVIEW -->
+      <div id="panel-preview" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="bg-[#111622] border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+          <span id="preview-context-label" class="text-xs font-medium text-emerald-400 truncate">PHP (Static Analysis Only)</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-vp-desktop" type="button" class="px-2 py-1 rounded text-xs font-medium bg-indigo-950 text-indigo-300 border border-indigo-800 cursor-pointer">Desktop</button>
+            <button id="btn-vp-mobile" type="button" class="px-2 py-1 rounded text-xs font-medium text-slate-400 hover:bg-slate-800 cursor-pointer">Mobile</button>
+            <button id="btn-refresh-preview" type="button" class="px-2 py-1 rounded text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 cursor-pointer">Reload</button>
+          </div>
+        </div>
+        <div class="flex-1 bg-slate-900 p-2.5 flex justify-center overflow-auto">
+          <iframe id="preview-iframe" sandbox="allow-scripts" title="Live Sandbox Preview" class="w-full h-full bg-white rounded-lg border border-slate-700 transition-all duration-300" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body style=&quot;background:#0f172a;color:#cbd5e1;font-family:sans-serif;padding:24px&quot;&gt;&lt;h3&gt;PHP Static Analysis Mode&lt;/h3&gt;&lt;p&gt;PHP executes on a server and is not executed inside the browser sandbox. Inspect all security, deprecation, and syntax diagnostics in the &lt;strong&gt;Issues&lt;/strong&gt; tab.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3: ANALYTICS, STATS & OUTLINE -->
+      <div id="panel-stats" class="hidden flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3.5">
+        <!-- Language Breakdown -->
+        <div class="bg-[#111622] rounded-xl border border-slate-800 p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-3">Issues Breakdown by Language</h3>
+          <div id="stat-lang-breakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+          <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-base font-bold font-mono text-white">0</div>
+            <div class="text-[10px] text-slate-400">HTML</div>
+          </div>
+        
+          <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-base font-bold font-mono text-white">0</div>
+            <div class="text-[10px] text-slate-400">CSS</div>
+          </div>
+        
+          <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-base font-bold font-mono text-white">0</div>
+            <div class="text-[10px] text-slate-400">JS/jQuery</div>
+          </div>
+        
+          <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-base font-bold font-mono text-white">0</div>
+            <div class="text-[10px] text-slate-400">PHP</div>
+          </div>
+        
+          <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-base font-bold font-mono text-white">0</div>
+            <div class="text-[10px] text-slate-400">A11y/SEO</div>
+          </div>
+        </div>
+        </div>
+
+        <!-- PHP Analytics -->
+        <div class="bg-[#111622] rounded-xl border border-slate-800 p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-violet-400">PHP Functions &amp; Variables</h3>
+            <div class="flex gap-3 text-xs font-mono text-slate-400">
+              <span>Funcs: <strong id="stat-php-funcs" class="text-white">0</strong></span>
+              <span>Vars: <strong id="stat-php-vars" class="text-white">0</strong></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1">Declared PHP Functions</div>
+              <div id="stat-php-func-list" class="flex flex-wrap gap-1.5"><span class="text-xs text-slate-500">None</span></div>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1">Detected $Variables</div>
+              <div id="stat-php-var-list" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"><span class="text-xs text-slate-500">None</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HTML DOM Outline -->
+        <div class="bg-[#111622] rounded-xl border border-slate-800 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-orange-400">HTML DOM Structure</h3>
+            <div class="flex gap-3 text-xs font-mono text-slate-400">
+              <span>Elements: <strong id="stat-dom-total" class="text-white">0</strong></span>
+              <span>Depth: <strong id="stat-dom-depth" class="text-white">0</strong></span>
+            </div>
+          </div>
+          <pre id="stat-dom-tree" class="text-[11px] font-mono text-slate-300 bg-slate-950 p-2.5 rounded-lg border border-slate-800 max-h-36 overflow-auto leading-relaxed">(No HTML)</pre>
+        </div>
+
+        <!-- CSS Palette & JS/jQuery Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="bg-[#111622] rounded-xl border border-slate-800 p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">CSS Color Swatches &amp; Rules</h3>
+            <div class="text-xs font-mono text-slate-400 mb-2">Rules: <strong id="stat-css-rules" class="text-white">0</strong> · !important: <strong id="stat-css-important" class="text-white">0</strong></div>
+            <div id="stat-css-colors" class="flex flex-wrap gap-1.5"><span class="text-xs text-slate-500">None</span></div>
+          </div>
+          <div class="bg-[#111622] rounded-xl border border-slate-800 p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">JS &amp; jQuery Summary</h3>
+            <div class="text-xs font-mono text-slate-400 mb-2">Functions: <strong id="stat-js-funcs" class="text-white">0</strong> · jQuery Calls: <strong id="stat-jq-calls" class="text-white">0</strong></div>
+            <div id="stat-jq-selector-list" class="flex flex-wrap gap-1.5"><span class="text-xs text-slate-500">None</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (APK-style native tabs on small screens) -->
+  <nav class="mobile-bottom-nav lg:hidden bg-[#111622] border-t border-slate-800 grid grid-cols-4 shrink-0 z-30">
+    <button data-mobtab="editor" class="mob-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-indigo-400 text-[11px] font-semibold cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"></path></svg>
+      <span>Editor</span>
+    </button>
+    <button data-mobtab="issues" class="mob-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px] font-medium relative cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"></path></svg>
+      <span>Issues</span>
+      <span id="mob-badge-count" class="absolute top-1.5 right-[22%] px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-bold">0</span>
+    </button>
+    <button data-mobtab="preview" class="mob-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px] font-medium cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+      <span>Preview</span>
+    </button>
+    <button data-mobtab="stats" class="mob-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px] font-medium cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"></path></svg>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <!-- INSTALL APP / ANDROID APK MODAL -->
+  <div id="apk-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/75 backdrop-blur-sm flex">
+    <div class="bg-[#111622] border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"></path></svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Install App / Export Android APK</h2>
+            <p class="text-xs text-slate-400">Use CodeGuard Pro natively on Android &amp; Desktop</p>
+          </div>
+        </div>
+        <button id="btn-close-apk-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm">
+        <!-- Option 1: One-Click PWA Install -->
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-sm">1. Install as Android App (PWA)</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">FASTEST</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Install directly onto your Android home screen with full-screen standalone mode and offline support.
+          </p>
+          <button id="btn-pwa-install" type="button" class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer">
+            Install as Android App (PWA)
+          </button>
+          <p id="pwa-install-hint" class="text-[11px] text-slate-400">
+            On Android Chrome: tap the <strong>⋮ menu</strong> → <strong>Add to Home screen / Install app</strong>.
+          </p>
+        </div>
+
+        <!-- Option 2: Download PWA Bundle Files -->
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
+          <h3 class="font-bold text-white text-sm">2. Download Standalone &amp; PWA Files</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Download the files required to host CodeGuard Pro or wrap it into a signed Android <code>.apk</code> file.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btn-dl-standalone-html" type="button" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold cursor-pointer">
+              Download index.html
+            </button>
+            <button id="btn-dl-manifest" type="button" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold cursor-pointer">
+              Download manifest.json
+            </button>
+            <button id="btn-dl-sw" type="button" class="sm:col-span-2 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold cursor-pointer">
+              Download sw.js (Service Worker)
+            </button>
+          </div>
+        </div>
+
+        <!-- Option 3: Build Signed .APK Guide -->
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <h3 class="font-bold text-white text-sm">3. Generate a Signed .APK File</h3>
+          <ol class="list-decimal list-inside text-xs text-slate-300 space-y-1.5 leading-relaxed">
+            <li>Download <strong>index.html</strong>, <strong>manifest.json</strong>, and <strong>sw.js</strong> above.</li>
+            <li>Upload them to any free HTTPS host (GitHub Pages, Netlify, or Vercel).</li>
+            <li>Visit <strong>pwabuilder.com</strong>, paste your live URL, and click <strong>Package for Stores → Android → Generate APK</strong>.</li>
+            <li><em>Alternative (Offline):</em> Open Android Studio with <strong>Capacitor</strong> (<code>npx cap add android</code>), copy the files into <code>www/</code>, and build your signed APK directly.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * CodeGuard Pro — Full-Stack HTML, CSS, JavaScript, jQuery & PHP Code Checker
+     * Self-contained client-side PWA with exact document line mapping.
+     */
+
+    // =========================================================================
+    // 1. SAMPLE CODE TEMPLATES
+    // =========================================================================
+    const SAMPLE_TEMPLATES = {
+      'fullstack-php': {
+        filename: 'user-dashboard.php',
+        mode: 'auto',
+        code: `<?php
+// Sample Full-Stack PHP + HTML + CSS + jQuery page with intentional errors
+$unusedConfig = "legacy_mode";
+$userRole = "editor";
+
+if ($userRole == "admin") {
+  echo "Admin mode active";
+}
+
+// Deprecated mysql_* function + SQL injection risk
+$userId = $_GET['id'];
+$query = mysql_query("SELECT * FROM users WHERE id = " . $userId);
+
+// Unescaped GET/POST output (XSS risk)
+echo "<h1>Welcome back, " . $_GET['name'] . "</h1>";
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Portal</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 20;
+    }
+    .card {
+      background-color: #ffffff !important;
+      colr: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Account Summary</h2>
+    <img src="https://placehold.co/560x140/4f46e5/ffffff?text=CodeGuard+Pro">
+    <form method="post">
+      <input type="text" name="note" placeholder="Write a status note">
+      <button type="submit"></button>
+    </form>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>
+  <script>
+    var status = "ready";
+    $('.card').addClass('loaded');
+
+    function updateNote() {
+      var val = $('input[name="note"]').val();
+      if (val == "") {
+        console.log("Empty note");
+      }
+      $('.card').css('border-color', '#4f46e5');
+      var total = $('.card').size();
+    }
+
+    $('.card').bind('click', updateNote);
+  <\/script>
+</body>
+</html>`
+      },
+
+      'php-security': {
+        filename: 'login.php',
+        mode: 'php',
+        code: `<?
+// Short open tag warning above
+$dbHost = "localhost";
+$unusedSecret = "temp123";
+
+function getUserRecord($conn, $username) {
+  $sql = "SELECT * FROM accounts WHERE username = '$username'";
+  $res = mysql_query($sql);
+
+  if ($username == "root") {
+    echo "Logged in as: " . $_POST['username'];
+  }
+
+  $broken = create_function('$a', 'return $a * 2;')
+  return $res;
+}`
+      },
+
+      'html-errors': {
+        filename: 'broken.html',
+        mode: 'html',
+        code: `<!DOCTYPE html>
+<html>
+<head>
+  <title>Hi</title>
+</head>
+<body>
+  <div id="hero">
+    <h1>Portal Home</h1>
+    <p>Paragraph with block inside:
+      <div class="box">Invalid nesting!</div>
+    </p>
+  </div>
+  <div id="hero">
+    <h3>Skipped Heading Level</h3>
+    <img src="banner.jpg">
+    <a href="https://example.com" target="_blank">External Link</a>
+  </div>
+  <center><font color="red">Deprecated HTML4 tags</font></center>
+  <span>Unclosed span
+</body>
+</html>`
+      },
+
+      'css-errors': {
+        filename: 'styles.css',
+        mode: 'css',
+        code: `* {
+  margin: 0;
+  padding: 0;
+}
+
+#header {
+  background-color: #1e293b;
+  colr: #ffffff;
+  width: 600;
+  margin-top: 10px;
+  margin-top: 20px;
+}
+
+.btn {
+  color: #12345 !important;
+  display: flex
+  align-items: center;
+}
+
+.empty-block {
+}`
+      },
+
+      'js-jquery-bugs': {
+        filename: 'app.js',
+        mode: 'js',
+        code: `var endpoint = "/api/data";
+$('.banner').text('Loading...');
+
+function fetchData(mode) {
+  var items = $.parseJSON('["one", "two"]');
+  for (var i = 0; i < items.length; i++) {
+    $('.list').append('<li>' + $.trim(items[i]) + '</li>');
+    $('.list').addClass('ready');
+  }
+  if (mode == "fast") {
+    console.log("Fast mode");
+    debugger;
+  }
+}
+
+$('.btn').live('click', function() {
+  var n = $('.list li').size();
+});`
+      },
+
+      'valid-clean': {
+        filename: 'clean.html',
+        mode: 'html',
+        code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Clean semantic HTML5 page passing all CodeGuard Pro checks.">
+  <title>Clean Semantic HTML5 Page</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 680px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    .btn {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Welcome to CodeGuard Pro</h1>
+    <p>This document follows modern HTML5, CSS, and accessibility standards.</p>
+    <form action="/subscribe" method="post">
+      <label for="email">Email Address</label>
+      <input id="email" name="email" type="email" required placeholder="you@example.com">
+      <button type="submit" class="btn">Subscribe</button>
+    </form>
+  </main>
+</body>
+</html>`
+      }
+    };
+
+    // =========================================================================
+    // 2. DICTIONARIES
+    // =========================================================================
+    const VOID_ELEMENTS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+    const RAW_TEXT_ELEMENTS = new Set(['script', 'style', 'textarea', 'title']);
+    const BLOCK_ELEMENTS = new Set(['address', 'article', 'aside', 'blockquote', 'canvas', 'dd', 'div', 'dl', 'dt', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'li', 'main', 'nav', 'ol', 'p', 'pre', 'section', 'table', 'ul', 'video']);
+    const INLINE_ELEMENTS = new Set(['a', 'abbr', 'b', 'big', 'br', 'button', 'cite', 'code', 'em', 'i', 'img', 'input', 'label', 'select', 'small', 'span', 'strong', 'sub', 'sup', 'textarea']);
+
+    const DEPRECATED_HTML_TAGS = {
+      'center': 'Use CSS `text-align: center;` or Flexbox/Grid.',
+      'font': 'Use CSS `font-family`, `font-size`, and `color`.',
+      'marquee': 'Obsolete and fails accessibility guidelines.',
+      'big': 'Use CSS `font-size` instead.',
+      'strike': 'Use `<del>` or `<s>` instead.'
+    };
+
+    const KNOWN_CSS_PROPERTIES = new Set([
+      'align-items', 'align-self', 'animation', 'aspect-ratio', 'backdrop-filter', 'background',
+      'background-color', 'background-image', 'background-position', 'background-repeat', 'background-size',
+      'border', 'border-bottom', 'border-collapse', 'border-color', 'border-left', 'border-radius',
+      'border-right', 'border-style', 'border-top', 'border-width', 'bottom', 'box-shadow', 'box-sizing',
+      'color', 'column-gap', 'content', 'cursor', 'display', 'flex', 'flex-direction', 'flex-grow',
+      'flex-shrink', 'flex-wrap', 'float', 'font', 'font-family', 'font-size', 'font-style', 'font-weight',
+      'gap', 'grid', 'grid-template-columns', 'grid-template-rows', 'height', 'justify-content', 'left',
+      'letter-spacing', 'line-height', 'list-style', 'margin', 'margin-bottom', 'margin-left', 'margin-right',
+      'margin-top', 'max-height', 'max-width', 'min-height', 'min-width', 'object-fit', 'opacity', 'order',
+      'outline', 'overflow', 'overflow-wrap', 'overflow-x', 'overflow-y', 'padding', 'padding-bottom',
+      'padding-left', 'padding-right', 'padding-top', 'pointer-events', 'position', 'resize', 'right',
+      'row-gap', 'text-align', 'text-decoration', 'text-overflow', 'text-shadow', 'text-transform', 'top',
+      'transform', 'transition', 'user-select', 'vertical-align', 'visibility', 'white-space', 'width',
+      'word-break', 'word-wrap', 'z-index'
+    ]);
+
+    const LENGTH_REQUIRED_PROPS = new Set([
+      'width', 'height', 'min-width', 'max-width', 'min-height', 'max-height',
+      'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+      'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+      'font-size', 'border-radius', 'border-width', 'top', 'right', 'bottom', 'left', 'gap'
+    ]);
+
+    const DEPRECATED_JQUERY_METHODS = [
+      { regex: /\.bind\s*\(/g, name: '.bind()', replacement: '.on()' },
+      { regex: /\.unbind\s*\(/g, name: '.unbind()', replacement: '.off()' },
+      { regex: /\.live\s*\(/g, name: '.live()', replacement: '$(document).on(event, selector, fn)' },
+      { regex: /\.die\s*\(/g, name: '.die()', replacement: '$(document).off()' },
+      { regex: /\.delegate\s*\(/g, name: '.delegate()', replacement: '$(container).on()' },
+      { regex: /\.size\s*\(\s*\)/g, name: '.size()', replacement: '.length property' },
+      { regex: /\$\s*\(\s*window\s*\)\s*\.load\s*\(/g, name: '$(window).load()', replacement: '$(window).on("load", fn)' },
+      { regex: /\$\.parseJSON\s*\(/g, name: '$.parseJSON()', replacement: 'JSON.parse()' },
+      { regex: /\$\.isArray\s*\(/g, name: '$.isArray()', replacement: 'Array.isArray()' },
+      { regex: /\$\.trim\s*\(/g, name: '$.trim()', replacement: 'String.prototype.trim()' }
+    ];
+
+    const DEPRECATED_PHP_FUNCTIONS = [
+      { regex: /\bmysql_(connect|query|select_db|fetch_array|fetch_assoc|num_rows|real_escape_string|error|close)\s*\(/gi, name: 'mysql_*()', replacement: 'PDO or mysqli_* prepared statements' },
+      { regex: /\bereg(i|_replace|i_replace)?\s*\(/gi, name: 'ereg*()', replacement: 'preg_match() / preg_replace()' },
+      { regex: /\bcreate_function\s*\(/gi, name: 'create_function()', replacement: 'Anonymous closures `function() {}` or arrow functions `fn() => ...`' },
+      { regex: /\bsplit\s*\(/gi, name: 'split()', replacement: 'explode() or preg_split()' },
+      { regex: /\beach\s*\(/gi, name: 'each()', replacement: 'foreach loop' },
+      { regex: /\bmagic_quotes_gpc\b/gi, name: 'magic_quotes_gpc', replacement: 'Prepared statements & proper escaping' }
+    ];
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function getLineNumber(code, index) {
+      let line = 1;
+      for (let i = 0; i < index && i < code.length; i++) {
+        if (code.charCodeAt(i) === 10) line++;
+      }
+      return line;
+    }
+
+    function levenshtein(a, b) {
+      const m = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= a.length; j++) m[0][j] = j;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          const c = b[i - 1] === a[j - 1] ? 0 : 1;
+          m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + c);
+        }
+      }
+      return m[b.length][a.length];
+    }
+
+    function findClosestCSSProp(prop) {
+      if (prop.startsWith('--') || prop.startsWith('-webkit-')) return null;
+      let best = null, dist = Infinity;
+      for (const p of KNOWN_CSS_PROPERTIES) {
+        if (Math.abs(p.length - prop.length) > 3) continue;
+        const d = levenshtein(prop, p);
+        if (d < dist) { dist = d; best = p; }
+      }
+      return dist <= 2 ? best : null;
+    }
+
+    function detectLanguage(code, explicitMode) {
+      if (explicitMode && explicitMode !== 'auto') return explicitMode;
+      const t = code.trim();
+      if (!t) return 'html';
+      if (/<\?(php|=)?/i.test(t) && !/<!doctype\s+html/i.test(t) && !/<html\b/i.test(t)) return 'php';
+      if (/<!doctype\s+html/i.test(t) || /<\/?(html|head|body|div|p|section|header|main|form|style|script)\b/i.test(t)) return 'html';
+      if (/\b(function|const|let|var|console\.)\b/.test(t) || /(\$|jQuery)\s*\(/.test(t)) return 'js';
+      if (/^[^{};]+?\{[^{}]*:[^{}]*\}/m.test(t.replace(/\/\*[\s\S]*?\*\//g, ''))) return 'css';
+      return 'html';
+    }
+
+    // =========================================================================
+    // 4. PHP VALIDATOR & SECURITY AUDITOR
+    // =========================================================================
+    function analyzePHP(phpCode, lineOffset = 0) {
+      const issues = [];
+      const stats = {
+        functions: [],
+        variables: new Map(), // name -> count
+      };
+
+      const addIssue = (severity, localLine, title, description, fix) => {
+        issues.push({
+          severity,
+          category: 'PHP',
+          line: Math.max(1, localLine + lineOffset),
+          title,
+          description,
+          fix
+        });
+      };
+
+      if (!phpCode.trim()) return { issues, stats };
+
+      // Check short open tags <? (excluding <?php and <?=)
+      const shortTagRegex = /<\?(?!php\b|=|xml\b)/gi;
+      let st;
+      while ((st = shortTagRegex.exec(phpCode)) !== null) {
+        addIssue('warning', getLineNumber(phpCode, st.index), 'Short PHP Open Tag "<?"', 'Short open tags depend on `short_open_tag=On` in `php.ini` and fail on many servers.', 'Use full `<?php` opening tags.');
+      }
+
+      // Check deprecated / removed functions
+      for (const dep of DEPRECATED_PHP_FUNCTIONS) {
+        dep.regex.lastIndex = 0;
+        let m;
+        while ((m = dep.regex.exec(phpCode)) !== null) {
+          addIssue('error', getLineNumber(phpCode, m.index), `Deprecated/Removed PHP Function "${dep.name}"`, `\`${dep.name}\` is deprecated or removed in PHP 7/8+.`, `Replace with ${dep.replacement}.`);
+        }
+      }
+
+      // Scan braces/parens/strings inside PHP code
+      const braceStack = [];
+      const pairs = { '{': '}', '(': ')', '[': ']' };
+      const closers = { '}': '{', ')': '(', ']': '[' };
+      for (let i = 0; i < phpCode.length; i++) {
+        const ch = phpCode[i];
+        if (ch === '"' || ch === "'") {
+          const q = ch;
+          const startL = getLineNumber(phpCode, i);
+          let j = i + 1;
+          let closed = false;
+          while (j < phpCode.length) {
+            if (phpCode[j] === '\\') { j += 2; continue; }
+            if (phpCode[j] === q) { closed = true; break; }
+            j++;
+          }
+          if (!closed) {
+            addIssue('error', startL, `Unclosed PHP String (${q})`, `String literal starting with \`${q}\` is never closed.`, `Add closing \`${q}\`.`);
+          }
+          i = closed ? j : j;
+          continue;
+        }
+        if (pairs[ch]) braceStack.push({ ch, line: getLineNumber(phpCode, i) });
+        else if (closers[ch]) {
+          if (braceStack.length === 0) {
+            addIssue('error', getLineNumber(phpCode, i), `Unexpected Closing "${ch}"`, `Stray \`${ch}\` with no matching \`${closers[ch]}\`.`, `Remove the extra \`${ch}\`.`);
+          } else {
+            const top = braceStack.pop();
+            if (top.ch !== closers[ch]) {
+              addIssue('error', getLineNumber(phpCode, i), `Mismatched PHP Bracket "${ch}"`, `Expected \`${pairs[top.ch]}\` for \`${top.ch}\` from line ${top.line}.`, `Fix the mismatched bracket.`);
+            }
+          }
+        }
+      }
+      while (braceStack.length > 0) {
+        const u = braceStack.pop();
+        addIssue('error', u.line, `Unclosed PHP "${u.ch}"`, `Opening \`${u.ch}\` on line ${u.line} is never closed.`, `Add matching \`${pairs[u.ch]}\`.`);
+      }
+
+      // Function extraction
+      const fnRegex = /\bfunction\s+([a-zA-Z_][\w]*)\s*\(/g;
+      let fm;
+      while ((fm = fnRegex.exec(phpCode)) !== null) {
+        stats.functions.push(fm[1]);
+      }
+
+      // Line-by-line PHP checks
+      const lines = phpCode.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const lineNum = i + 1;
+        const raw = lines[i].trim();
+        if (!raw || raw.startsWith('//') || raw.startsWith('#') || raw.startsWith('/*') || raw.startsWith('*') || raw === '<?php' || raw === '<?' || raw === '?>') continue;
+
+        // Track variables ($varName)
+        const varMatches = raw.match(/\$[a-zA-Z_][\w]*/g);
+        if (varMatches) {
+          for (const v of varMatches) {
+            if (!['$_GET', '$_POST', '$_REQUEST', '$_SESSION', '$_COOKIE', '$_SERVER', '$_FILES', '$this'].includes(v)) {
+              stats.variables.set(v, (stats.variables.get(v) || 0) + 1);
+            }
+          }
+        }
+
+        // Unescaped echo of $_GET / $_POST / $_REQUEST (XSS Risk)
+        if (/\b(echo|print)\b/i.test(raw) && /\$_(GET|POST|REQUEST)\b/.test(raw) && !/\b(htmlspecialchars|htmlentities|strip_tags)\s*\(/i.test(raw)) {
+          addIssue('error', lineNum, 'Potential XSS: Unescaped User Input Output', 'Echoing `$_GET`, `$_POST`, or `$_REQUEST` directly without escaping allows Cross-Site Scripting (XSS).', 'Wrap output in `htmlspecialchars($val, ENT_QUOTES, \'UTF-8\')`.');
+        }
+
+        // SQL injection risk (concatenated query strings with variables or superglobals)
+        if (/\b(SELECT|INSERT|UPDATE|DELETE)\b/i.test(raw) && (/\$[a-zA-Z_][\w]*/.test(raw) || /\$_(GET|POST|REQUEST)/.test(raw)) && !/\bprepare\s*\(/i.test(raw)) {
+          addIssue('error', lineNum, 'Potential SQL Injection Risk', 'SQL query string interpolates or concatenates a PHP variable directly.', 'Use PDO or mysqli prepared statements with parameterized placeholders (`?` or `:param`).');
+        }
+
+        // Loose equality == vs ===
+        if (/[^=!<>]==[^=]/.test(raw) || /!=[^=]/.test(raw)) {
+          addIssue('warning', lineNum, 'Loose Equality (== / !=) in PHP', 'PHP loose comparison performs type juggling (e.g. `0 == "abc"`).', 'Use strict comparison `===` or `!==`.');
+        }
+
+        // Missing semicolon heuristic on statement lines
+        const isControlOrBlock = /^(if|elseif|else|for|foreach|while|switch|try|catch|finally|function|class|interface|trait|namespace)\b/i.test(raw);
+        if (
+          !isControlOrBlock &&
+          !raw.endsWith(';') &&
+          !raw.endsWith('{') &&
+          !raw.endsWith('}') &&
+          !raw.endsWith(':') &&
+          !raw.endsWith(',') &&
+          !raw.endsWith('?>') &&
+          !raw.endsWith('(') &&
+          /^(\$|echo\b|print\b|return\b|require\b|include\b|throw\b)/i.test(raw)
+        ) {
+          addIssue('error', lineNum, 'Possible Missing Semicolon ";" in PHP', `Statement \`${raw.slice(0, 48)}\` does not end with \`;\`.`, 'Add a trailing `;` at the end of the PHP statement.');
+        }
+      }
+
+      // Unused variable hint
+      for (const [varName, count] of stats.variables.entries()) {
+        if (count === 1) {
+          addIssue('info', 1, `Potentially Unused Variable "${varName}"`, `\`${varName}\` appears only once in the PHP block.`, `Verify whether \`${varName}\` is needed or remove it.`);
+        }
+      }
+
+      return { issues, stats };
+    }
+
+    // =========================================================================
+    // 5. CSS VALIDATOR
+    // =========================================================================
+    function analyzeCSS(cssCode, lineOffset = 0) {
+      const issues = [];
+      const stats = { ruleCount: 0, importantCount: 0, colors: new Set() };
+      const addIssue = (severity, localLine, title, description, fix) => {
+        issues.push({ severity, category: 'CSS', line: Math.max(1, localLine + lineOffset), title, description, fix });
+      };
+
+      if (!cssCode.trim()) return { issues, stats };
+
+      let braceDepth = 0, blockStart = -1, selStart = 0;
+      const braceStack = [];
+      for (let i = 0; i < cssCode.length; i++) {
+        const ch = cssCode[i];
+        if (ch === '{') {
+          if (braceDepth === 0) blockStart = i;
+          braceStack.push(i);
+          braceDepth++;
+        } else if (ch === '}') {
+          if (braceDepth === 0) {
+            addIssue('error', getLineNumber(cssCode, i), 'Unexpected Closing "}"', 'Stray `}` without matching `{`.', 'Remove the extra `}`.');
+          } else {
+            braceStack.pop();
+            braceDepth--;
+            if (braceDepth === 0 && blockStart !== -1) {
+              const sel = cssCode.slice(selStart, blockStart).trim();
+              const body = cssCode.slice(blockStart + 1, i);
+              const selLine = getLineNumber(cssCode, blockStart);
+              stats.ruleCount++;
+              if (!body.trim()) {
+                addIssue('warning', selLine, `Empty CSS Rule "${sel}"`, 'Empty rules add unnecessary bytes.', 'Add declarations or remove the empty block.');
+              } else {
+                const seen = new Set();
+                const bodyLines = body.split('\n');
+                let running = blockStart + 1;
+                for (let l = 0; l < bodyLines.length; l++) {
+                  const lt = bodyLines[l].trim();
+                  const ln = getLineNumber(cssCode, running);
+                  running += bodyLines[l].length + 1;
+                  if (!lt || lt.startsWith('/*')) continue;
+                  const colon = lt.indexOf(':');
+                  if (colon === -1) {
+                    addIssue('error', ln, `Invalid CSS Declaration "${lt}"`, 'Missing `:` between property and value.', 'Use `property: value;`.');
+                    continue;
+                  }
+                  const prop = lt.slice(0, colon).trim().toLowerCase();
+                  const val = lt.slice(colon + 1).replace(/;$/, '').trim();
+                  if (!lt.endsWith(';') && l < bodyLines.length - 1 && bodyLines.slice(l + 1).join('').trim().length > 0) {
+                    addIssue('error', ln, `Missing Semicolon After "${prop}"`, `Declaration \`${prop}: ${val}\` needs a trailing \`;\`.`, 'Add `;` at end of line.');
+                  }
+                  if (seen.has(prop)) addIssue('warning', ln, `Duplicate CSS Property "${prop}"`, `\`${prop}\` is declared more than once in this rule.`, 'Remove duplicate declaration.');
+                  seen.add(prop);
+
+                  if (!prop.startsWith('--') && !KNOWN_CSS_PROPERTIES.has(prop)) {
+                    const s = findClosestCSSProp(prop);
+                    if (s) addIssue('error', ln, `Misspelled CSS Property "${prop}"`, `Did you mean \`${s}\`?`, `Change \`${prop}\` to \`${s}\`.`);
+                  }
+                  if (/!important\b/i.test(val)) {
+                    stats.importantCount++;
+                    addIssue('warning', ln, `Overuse of "!important" on "${prop}"`, '`!important` breaks CSS specificity cascade.', 'Use clean class specificity instead.');
+                  }
+                  const hexes = val.match(/#[0-9a-fA-F]+\b/g);
+                  if (hexes) {
+                    for (const h of hexes) {
+                      const d = h.slice(1).length;
+                      if (![3, 4, 6, 8].includes(d)) addIssue('error', ln, `Invalid Hex Color "${h}"`, `Hex colors must have 3, 4, 6, or 8 digits.`, 'Use a valid hex code like `#fff` or `#ffffff`.');
+                      else stats.colors.add(h.toLowerCase());
+                    }
+                  }
+                  if (LENGTH_REQUIRED_PROPS.has(prop) && /^-?(?:0?\.\d+|[1-9]\d*(?:\.\d+)?)$/.test(val.replace(/!important/i, '').trim())) {
+                    addIssue('error', ln, `Missing CSS Unit on "${prop}"`, `Length \`${val}\` requires a unit.`, `Use \`${prop}: ${val}px;\`.`);
+                  }
+                }
+              }
+              selStart = i + 1;
+              blockStart = -1;
+            }
+          }
+        }
+      }
+      while (braceStack.length > 0) {
+        addIssue('error', getLineNumber(cssCode, braceStack.pop()), 'Unclosed CSS Block "{"', 'Missing closing `}`.', 'Add `}` to close the block.');
+      }
+      return { issues, stats };
+    }
+
+    // =========================================================================
+    // 6. JS & JQUERY VALIDATOR
+    // =========================================================================
+    function analyzeJS(jsCode, lineOffset = 0) {
+      const issues = [];
+      const stats = { functions: [], jqueryCalls: 0, selectors: new Map() };
+      const addIssue = (severity, localLine, title, description, fix) => {
+        issues.push({ severity, category: 'JS/jQuery', line: Math.max(1, localLine + lineOffset), title, description, fix });
+      };
+
+      if (!jsCode.trim()) return { issues, stats };
+
+      try {
+        new Function(jsCode);
+      } catch (err) {
+        addIssue('error', 1, `JavaScript SyntaxError: ${err.message}`, 'The JS parser encountered a syntax error.', 'Check brackets, quotes, and statement endings.');
+      }
+
+      const lines = jsCode.split('\n');
+      let braceDepth = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const ln = i + 1;
+        const raw = lines[i];
+        const trimmed = raw.trim();
+        if (trimmed.startsWith('//')) continue;
+
+        const fnM = /\bfunction\s+([a-zA-Z_$][\w$]*)\s*\(/.exec(raw);
+        if (fnM) stats.functions.push(fnM[1]);
+
+        if (/\bvar\s+[a-zA-Z_$]/.test(raw)) addIssue('warning', ln, 'Legacy "var" Declaration', '`var` is function-scoped and hoisted.', 'Use `const` or `let` instead.');
+        if (/[^=!<>]==[^=]/.test(raw) || /!=[^=]/.test(raw)) addIssue('warning', ln, 'Loose Equality (== / !=)', 'Implicit type coercion can cause bugs.', 'Use `===` or `!==`.');
+        if (/\beval\s*\(/.test(raw)) addIssue('error', ln, 'Dangerous "eval()" Usage', '`eval()` introduces XSS risks.', 'Avoid `eval()`.');
+        if (/\bdocument\.write\s*\(/.test(raw)) addIssue('warning', ln, 'Avoid "document.write()"', 'Blocks parsing and can overwrite the page.', 'Use DOM methods instead.');
+        if (/\bconsole\.(log|debug)\s*\(/.test(raw)) addIssue('info', ln, 'Console Log Left in Code', 'Remove debug logs before production.', 'Remove `console.log()`.');
+        if (/\bdebugger\b/.test(raw)) addIssue('warning', ln, 'Leftover "debugger" Statement', 'Pauses execution when DevTools is open.', 'Remove `debugger;`.');
+
+        const jq = raw.match(/(?:\$|jQuery)\s*\(/g);
+        if (jq) {
+          stats.jqueryCalls += jq.length;
+          const sm = /(?:\$|jQuery)\s*\(\s*(['"`])([^'"`]+)\1\s*\)/.exec(raw);
+          if (sm && !sm[2].trim().startsWith('<')) {
+            const sel = sm[2];
+            stats.selectors.set(sel, (stats.selectors.get(sel) || 0) + 1);
+            if (braceDepth === 0 && !/ready\s*\(/.test(raw)) {
+              addIssue('warning', ln, `Top-Level jQuery Query "$('${sel}')"`, 'Querying DOM outside `$(document).ready()` can fail if run before DOM load.', 'Wrap inside `$(function() { ... });`.');
+            }
+          }
+        }
+        for (const ch of raw) {
+          if (ch === '{') braceDepth++;
+          else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+        }
+      }
+
+      for (const dep of DEPRECATED_JQUERY_METHODS) {
+        dep.regex.lastIndex = 0;
+        let m;
+        while ((m = dep.regex.exec(jsCode)) !== null) {
+          addIssue('warning', getLineNumber(jsCode, m.index), `Deprecated jQuery "${dep.name}"`, `Deprecated/removed in modern jQuery 3.x/4.x.`, `Replace with \`${dep.replacement}\`.`);
+        }
+      }
+
+      for (const [sel, cnt] of stats.selectors.entries()) {
+        if (cnt >= 2) addIssue('info', 1, `Uncached jQuery Selector "$('${sel}')" (${cnt}x)`, `Queried ${cnt} times across the script.`, `Cache it: \`const $el = $('${sel}');\`.`);
+      }
+
+      return { issues, stats };
+    }
+
+    // =========================================================================
+    // 7. HTML VALIDATOR + EMBEDDED <STYLE>, <SCRIPT>, <?PHP ?> EXTRACTOR
+    // =========================================================================
+    function analyzeHTML(sourceCode) {
+      const issues = [];
+      const domStats = { totalElements: 0, maxDepth: 0, treeLines: [] };
+      const cssBlocks = [];
+      const jsBlocks = [];
+      const phpBlocks = [];
+
+      const addIssue = (severity, category, line, title, description, fix) => {
+        issues.push({ severity, category, line: Math.max(1, line), title, description, fix });
+      };
+
+      // Extract <?php ... ?> blocks first & blank them out with newlines preserved for HTML parsing
+      let htmlOnly = sourceCode;
+      const phpRegex = /<\?(?:php|=)?([\s\S]*?)(\?>|$)/gi;
+      let pm;
+      while ((pm = phpRegex.exec(sourceCode)) !== null) {
+        const inner = pm[1];
+        const startLine = getLineNumber(sourceCode, pm.index);
+        if (!pm[2]) {
+          addIssue('warning', 'PHP', startLine, 'Unclosed "<?php" Tag', 'PHP block reaches EOF without closing `?>`. (Optional in pure PHP files, warning in mixed HTML.)', 'Add `?>` if HTML follows.');
+        }
+        phpBlocks.push({ code: inner, lineOffset: startLine - 1 });
+        // Replace PHP characters with spaces preserving newlines
+        const replacement = pm[0].replace(/[^\n]/g, ' ');
+        htmlOnly = htmlOnly.slice(0, pm.index) + replacement + htmlOnly.slice(pm.index + pm[0].length);
+      }
+
+      let hasDoctype = false, hasLang = false, hasTitle = false, hasViewport = false, hasCharset = false;
+      const idMap = new Map();
+      const stack = [];
+      let prevH = 0;
+
+      let pos = 0;
+      while (pos < htmlOnly.length) {
+        const lt = htmlOnly.indexOf('<', pos);
+        if (lt === -1) break;
+        const ln = getLineNumber(htmlOnly, lt);
+
+        if (htmlOnly.startsWith('<!--', lt)) {
+          const end = htmlOnly.indexOf('-->', lt + 4);
+          if (end === -1) { addIssue('error', 'HTML', ln, 'Unclosed HTML Comment', 'Missing `-->`.', 'Close the comment.'); break; }
+          pos = end + 3;
+          continue;
+        }
+        if (/^<!doctype\b/i.test(htmlOnly.slice(lt, lt + 12))) {
+          hasDoctype = true;
+          const end = htmlOnly.indexOf('>', lt);
+          pos = end === -1 ? htmlOnly.length : end + 1;
+          continue;
+        }
+        if (htmlOnly.startsWith('</', lt)) {
+          const end = htmlOnly.indexOf('>', lt + 2);
+          if (end === -1) break;
+          const closeName = htmlOnly.slice(lt + 2, end).trim().toLowerCase();
+          const idx = stack.map(s => s.tag).lastIndexOf(closeName);
+          if (idx === -1) {
+            addIssue('error', 'HTML', ln, `Stray Closing Tag </${closeName}>`, `No matching opening \`<${closeName}>\`.`, `Remove \`</${closeName}>\`.`);
+          } else {
+            while (stack.length - 1 > idx) {
+              const u = stack.pop();
+              addIssue('error', 'HTML', u.line, `Unclosed <${u.tag}> Tag`, `Opened on line ${u.line} and not closed before \`</${closeName}>\`.`, `Add \`</${u.tag}>\`.`);
+            }
+            const closed = stack.pop();
+            if ((closed.tag === 'button' || closed.tag === 'a') && !closed.hasContent) {
+              addIssue('warning', 'A11y/SEO', closed.line, `Empty <${closed.tag}> Tag`, 'Interactive element lacks accessible text.', 'Add text or `aria-label`.');
+            }
+          }
+          pos = end + 1;
+          continue;
+        }
+
+        const tm = /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(htmlOnly.slice(lt));
+        if (!tm) { pos = lt + 1; continue; }
+        const tag = tm[1].toLowerCase();
+        const gt = htmlOnly.indexOf('>', lt);
+        if (gt === -1) { addIssue('error', 'HTML', ln, `Unclosed <${tag}>`, 'Missing `>`.', 'Close the opening tag.'); break; }
+
+        const inside = htmlOnly.slice(lt + 1 + tm[1].length, gt);
+        domStats.totalElements++;
+        if (stack.length + 1 > domStats.maxDepth) domStats.maxDepth = stack.length + 1;
+        if (domStats.treeLines.length < 36) domStats.treeLines.push(`${'  '.repeat(stack.length)}├─ <${tag}>`);
+
+        if (stack.length > 0) stack[stack.length - 1].hasContent = true;
+
+        if (tag === 'html' && /\blang\s*=/.test(inside)) hasLang = true;
+        if (tag === 'title') hasTitle = true;
+        if (tag === 'meta' && /\bcharset\b/i.test(inside)) hasCharset = true;
+        if (tag === 'meta' && /name\s*=\s*["']viewport["']/i.test(inside)) hasViewport = true;
+
+        const idMatch = /\bid\s*=\s*["']([^"']+)["']/i.exec(inside);
+        if (idMatch) {
+          if (idMap.has(idMatch[1])) addIssue('error', 'HTML', ln, `Duplicate ID "#${idMatch[1]}"`, `Already used on line ${idMap.get(idMatch[1])}.`, 'Use unique element IDs.');
+          else idMap.set(idMatch[1], ln);
+        }
+
+        if (DEPRECATED_HTML_TAGS[tag]) addIssue('warning', 'HTML', ln, `Deprecated Tag <${tag}>`, 'Obsolete in HTML5.', DEPRECATED_HTML_TAGS[tag]);
+        if (tag === 'img' && !/\balt\s*=/.test(inside)) addIssue('warning', 'A11y/SEO', ln, 'Image Missing "alt" Attribute', 'Required for screen readers.', 'Add `alt="description"`.');
+        if (tag === 'a' && /target\s*=\s*["']_blank["']/i.test(inside) && !/rel\s*=\s*["'][^"']*noopener/i.test(inside)) {
+          addIssue('warning', 'A11y/SEO', ln, 'Unsafe target="_blank" Link', 'Missing `rel="noopener noreferrer"`.', 'Add `rel="noopener noreferrer"`.');
+        }
+        if (tag === 'input' && !/type\s*=\s*["'](hidden|submit|button)["']/i.test(inside) && !/\b(id|aria-label)\s*=/.test(inside)) {
+          addIssue('warning', 'A11y/SEO', ln, 'Input Missing Associated <label>', 'Form controls need a `<label>` or `aria-label`.', 'Add `id` + `<label for="...">` or `aria-label`.');
+        }
+        if (/^h[1-6]$/.test(tag)) {
+          const lv = parseInt(tag[1], 10);
+          if (prevH > 0 && lv > prevH + 1) addIssue('warning', 'A11y/SEO', ln, `Skipped Heading Level (H${prevH} → H${lv})`, 'Headings should increase sequentially.', `Use \`<h${prevH + 1}>\`.`);
+          prevH = lv;
+        }
+        if (stack.length > 0 && BLOCK_ELEMENTS.has(tag) && (stack[stack.length - 1].tag === 'p' || INLINE_ELEMENTS.has(stack[stack.length - 1].tag))) {
+          addIssue('error', 'HTML', ln, `Invalid Nesting: <${tag}> inside <${stack[stack.length - 1].tag}>`, 'Block elements cannot live inside inline/paragraph tags.', 'Close the outer tag first.');
+        }
+
+        pos = gt + 1;
+
+        if (RAW_TEXT_ELEMENTS.has(tag)) {
+          const closeRe = new RegExp(`</${tag}\\s*>`, 'i');
+          const cm = closeRe.exec(htmlOnly.slice(pos));
+          if (!cm) { addIssue('error', 'HTML', ln, `Unclosed <${tag}>`, `Missing \`</${tag}>\`.`, `Add \`</${tag}>\`.`); break; }
+          const inner = htmlOnly.slice(pos, pos + cm.index);
+          const off = getLineNumber(htmlOnly, pos) - 1;
+          if (tag === 'style') cssBlocks.push({ code: inner, lineOffset: off });
+          if (tag === 'script' && !/\bsrc\s*=/i.test(inside)) jsBlocks.push({ code: inner, lineOffset: off });
+          pos += cm.index + cm[0].length;
+          continue;
+        }
+
+        if (!VOID_ELEMENTS.has(tag)) {
+          const innerChunk = htmlOnly.slice(pos, htmlOnly.indexOf('<', pos) === -1 ? htmlOnly.length : htmlOnly.indexOf('<', pos));
+          stack.push({ tag, line: ln, hasContent: innerChunk.trim().length > 0 });
+        }
+      }
+
+      while (stack.length > 0) {
+        const u = stack.pop();
+        addIssue('error', 'HTML', u.line, `Unclosed <${u.tag}> Tag`, `Opened on line ${u.line}.`, `Add \`</${u.tag}>\`.`);
+      }
+
+      if (!hasDoctype) addIssue('error', 1, 'Missing <!DOCTYPE html>', 'Triggers browser Quirks Mode.', 'Add `<!DOCTYPE html>` at line 1.');
+      if (!hasLang) addIssue('warning', 'A11y/SEO', 1, 'Missing "lang" on <html>', 'Helps screen readers and SEO.', 'Use `<html lang="en">`.');
+      if (!hasTitle) addIssue('error', 'A11y/SEO', 1, 'Missing <title> Element', 'Required in `<head>`.', 'Add `<title>Page Title</title>`.');
+      if (!hasCharset) addIssue('warning', 'HTML', 1, 'Missing <meta charset="UTF-8">', 'Prevents encoding glitches.', 'Add `<meta charset="UTF-8">`.');
+      if (!hasViewport) addIssue('info', 'A11y/SEO', 1, 'Missing Viewport Meta Tag', 'Essential for mobile responsiveness.', 'Add `<meta name="viewport" content="width=device-width, initial-scale=1.0">`.');
+
+      return { issues, domStats, cssBlocks, jsBlocks, phpBlocks };
+    }
+
+    // =========================================================================
+    // 8. SIMPLE FORMATTER
+    // =========================================================================
+    function formatCode(code, lang) {
+      const lines = code.split('\n');
+      let indent = 0;
+      const tab = '  ';
+      return lines.map(raw => {
+        const t = raw.trim();
+        if (!t) return '';
+        if (/^(\}|\]|\)|<\/)/.test(t)) indent = Math.max(0, indent - 1);
+        const out = tab.repeat(indent) + t;
+        if (t.endsWith('{') || (lang === 'html' && /^<(?!\/|!|area|base|br|col|hr|img|input|link|meta)[a-zA-Z0-9-]+[^>]*>$/.test(t) && !/<\/[^>]+>$/.test(t))) {
+          indent++;
+        }
+        return out;
+      }).join('\n');
+    }
+
+    // =========================================================================
+    // 9. UI CONTROLLER & PWA INSTALL / APK MODAL
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const textarea = document.getElementById('code-textarea');
+      const lineGutter = document.getElementById('line-gutter');
+      const activeLineMarker = document.getElementById('active-line-marker');
+      const sampleSelect = document.getElementById('sample-select');
+      const fileInput = document.getElementById('file-upload-input');
+      const activeFilenameEl = document.getElementById('active-filename');
+      const detectedLangBadge = document.getElementById('detected-lang-badge');
+      const issuesList = document.getElementById('issues-list');
+      const previewIframe = document.getElementById('preview-iframe');
+
+      let explicitMode = 'auto';
+      let activeLang = 'html';
+      let currentFilename = 'user-dashboard.php';
+      let allIssues = [];
+      let filterSeverity = 'all';
+      let filterCategory = 'all';
+      let deferredInstallPrompt = null;
+      let debounceTimer = null;
+
+      // Capture PWA beforeinstallprompt for one-click Android install
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const hint = document.getElementById('pwa-install-hint');
+        if (hint) hint.textContent = 'Your device supports one-click native installation! Click the button above.';
+      });
+
+      function showToast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const cls = type === 'success' ? 'bg-emerald-600 border-emerald-500' : type === 'warning' ? 'bg-amber-600 border-amber-500' : 'bg-slate-800 border-slate-700';
+        el.className = `pointer-events-auto px-3.5 py-2 rounded-lg text-xs font-medium text-white shadow-lg border ${cls}`;
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function updateGutter() {
+        const n = textarea.value.split('\n').length;
+        let html = '';
+        for (let i = 1; i <= n; i++) html += `<div>${i}</div>`;
+        lineGutter.innerHTML = html;
+        lineGutter.scrollTop = textarea.scrollTop;
+        document.getElementById('stat-lines').textContent = `${n} lines`;
+        document.getElementById('stat-chars').textContent = `${textarea.value.length.toLocaleString()} chars`;
+      }
+
+      function updateCursor() {
+        const before = textarea.value.slice(0, textarea.selectionStart || 0).split('\n');
+        document.getElementById('editor-cursor-pos').textContent = `Ln ${before.length}, Col ${before[before.length - 1].length + 1}`;
+      }
+
+      function jumpToLine(lineNum) {
+        // On mobile switch back to editor tab
+        if (window.innerWidth < 1024) switchMobileTab('editor');
+        const lines = textarea.value.split('\n');
+        const t = Math.max(1, Math.min(lineNum, lines.length));
+        let start = 0;
+        for (let i = 0; i < t - 1; i++) start += lines[i].length + 1;
+        textarea.focus();
+        textarea.setSelectionRange(start, start + lines[t - 1].length);
+        const lh = 21;
+        const st = Math.max(0, (t - 1) * lh - textarea.clientHeight / 2 + lh);
+        textarea.scrollTop = st;
+        lineGutter.scrollTop = st;
+        activeLineMarker.style.top = `${12 + (t - 1) * lh - textarea.scrollTop}px`;
+        activeLineMarker.classList.remove('hidden', 'line-highlight-active');
+        void activeLineMarker.offsetWidth;
+        activeLineMarker.classList.add('line-highlight-active');
+        updateCursor();
+      }
+
+      textarea.addEventListener('scroll', () => {
+        lineGutter.scrollTop = textarea.scrollTop;
+        activeLineMarker.classList.add('hidden');
+      });
+
+      function runValidation() {
+        const code = textarea.value;
+        activeLang = detectLanguage(code, explicitMode);
+
+        let combined = [];
+        let domStats = { totalElements: 0, maxDepth: 0, treeLines: ['(No HTML)'] };
+        let cssStats = { ruleCount: 0, importantCount: 0, colors: new Set() };
+        let jsStats = { functions: [], jqueryCalls: 0, selectors: new Map() };
+        let phpStats = { functions: [], variables: new Map() };
+
+        if (activeLang === 'html') {
+          const h = analyzeHTML(code);
+          combined.push(...h.issues);
+          domStats = h.domStats;
+
+          for (const b of h.cssBlocks) {
+            const c = analyzeCSS(b.code, b.lineOffset);
+            combined.push(...c.issues);
+            cssStats.ruleCount += c.stats.ruleCount;
+            cssStats.importantCount += c.stats.importantCount;
+            c.stats.colors.forEach(x => cssStats.colors.add(x));
+          }
+          for (const b of h.jsBlocks) {
+            const j = analyzeJS(b.code, b.lineOffset);
+            combined.push(...j.issues);
+            jsStats.functions.push(...j.stats.functions);
+            jsStats.jqueryCalls += j.stats.jqueryCalls;
+            j.stats.selectors.forEach((v, k) => jsStats.selectors.set(k, (jsStats.selectors.get(k) || 0) + v));
+          }
+          for (const b of h.phpBlocks) {
+            const p = analyzePHP(b.code, b.lineOffset);
+            combined.push(...p.issues);
+            phpStats.functions.push(...p.stats.functions);
+            p.stats.variables.forEach((v, k) => phpStats.variables.set(k, (phpStats.variables.get(k) || 0) + v));
+          }
+          const parts = [];
+          if (h.phpBlocks.length) parts.push('PHP');
+          parts.push('HTML');
+          if (h.cssBlocks.length) parts.push('CSS');
+          if (h.jsBlocks.length) parts.push('JS');
+          detectedLangBadge.textContent = `Detected: ${parts.join('+')}`;
+        } else if (activeLang === 'php') {
+          const p = analyzePHP(code, 0);
+          combined.push(...p.issues);
+          phpStats = p.stats;
+          detectedLangBadge.textContent = 'Mode: PHP';
+        } else if (activeLang === 'css') {
+          const c = analyzeCSS(code, 0);
+          combined.push(...c.issues);
+          cssStats = c.stats;
+          detectedLangBadge.textContent = 'Mode: CSS';
+        } else if (activeLang === 'js') {
+          const j = analyzeJS(code, 0);
+          combined.push(...j.issues);
+          jsStats = j.stats;
+          detectedLangBadge.textContent = 'Mode: JS / jQuery';
+        }
+
+        const w = { error: 1, warning: 2, info: 3 };
+        combined.sort((a, b) => (a.line - b.line) || (w[a.severity] - w[b.severity]));
+        allIssues = combined;
+
+        renderSummary();
+        renderIssues();
+        renderStats(domStats, cssStats, jsStats, phpStats);
+        updatePreview(code, activeLang);
+      }
+
+      function renderSummary() {
+        let errs = 0, warns = 0, infos = 0;
+        for (const i of allIssues) {
+          if (i.severity === 'error') errs++;
+          else if (i.severity === 'warning') warns++;
+          else infos++;
+        }
+        document.getElementById('count-errors').textContent = errs;
+        document.getElementById('count-warnings').textContent = warns;
+        document.getElementById('count-info').textContent = infos;
+        document.getElementById('tab-badge-count').textContent = allIssues.length;
+        document.getElementById('mob-badge-count').textContent = allIssues.length;
+
+        const score = Math.max(0, 100 - errs * 12 - warns * 5 - infos * 2);
+        document.getElementById('score-value').textContent = score;
+        const ring = document.getElementById('score-ring');
+        ring.setAttribute('stroke-dasharray', `${score}, 100`);
+        ring.classList.remove('text-emerald-500', 'text-amber-500', 'text-rose-500');
+        const badge = document.getElementById('status-badge');
+
+        if (errs === 0 && warns === 0) {
+          ring.classList.add('text-emerald-500');
+          document.getElementById('score-label').textContent = 'Validation Passed';
+          badge.textContent = 'PASS';
+          badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800';
+          document.getElementById('score-sublabel').textContent = 'No syntax or security errors detected.';
+        } else if (errs === 0) {
+          ring.classList.add('text-amber-500');
+          document.getElementById('score-label').textContent = 'Passed with Warnings';
+          badge.textContent = 'WARN';
+          badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800';
+          document.getElementById('score-sublabel').textContent = `${warns} warnings need review.`;
+        } else {
+          ring.classList.add('text-rose-500');
+          document.getElementById('score-label').textContent = 'Validation Failed';
+          badge.textContent = 'ERROR';
+          badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800';
+          document.getElementById('score-sublabel').textContent = `${errs} errors must be resolved.`;
+        }
+        document.getElementById('last-checked-time').textContent = `Checked ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      }
+
+      function renderIssues() {
+        const filtered = allIssues.filter(i =>
+          (filterSeverity === 'all' || i.severity === filterSeverity) &&
+          (filterCategory === 'all' || i.category === filterCategory)
+        );
+
+        if (!filtered.length) {
+          issuesList.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs border border-dashed border-slate-800 rounded-xl">No issues matching the current filters.</div>`;
+          return;
+        }
+
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[11px]">$1</code>');
+        const catCls = {
+          'HTML': 'bg-orange-950 text-orange-300 border-orange-800',
+          'CSS': 'bg-sky-950 text-sky-300 border-sky-800',
+          'JS/jQuery': 'bg-amber-950 text-amber-300 border-amber-800',
+          'PHP': 'bg-violet-950 text-violet-300 border-violet-800',
+          'A11y/SEO': 'bg-purple-950 text-purple-300 border-purple-800'
+        };
+
+        issuesList.innerHTML = filtered.map(i => {
+          const border = i.severity === 'error' ? 'border-l-rose-500' : i.severity === 'warning' ? 'border-l-amber-500' : 'border-l-sky-500';
+          return `
+            <article data-line="${i.line}" class="issue-card bg-[#111622] hover:bg-slate-800/80 border border-slate-800 border-l-4 ${border} rounded-xl p-3 cursor-pointer transition">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-xs sm:text-sm font-semibold text-slate-100">${esc(i.title)}</h3>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${catCls[i.category] || ''}">${i.category}</span>
+                  <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">Ln ${i.line}</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${esc(i.description)}</p>
+              <div class="mt-2 p-2 rounded-lg bg-slate-950/90 border border-slate-800/90 text-xs text-slate-300">
+                <strong class="text-emerald-400 uppercase text-[10px] mr-1">Fix:</strong>${esc(i.fix)}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.issue-card').forEach(el => {
+          el.addEventListener('click', () => jumpToLine(parseInt(el.getAttribute('data-line'), 10)));
+        });
+      }
+
+      function renderStats(domStats, cssStats, jsStats, phpStats) {
+        const counts = { HTML: 0, CSS: 0, 'JS/jQuery': 0, PHP: 0, 'A11y/SEO': 0 };
+        for (const i of allIssues) if (counts[i.category] !== undefined) counts[i.category]++;
+        document.getElementById('stat-lang-breakdown').innerHTML = Object.entries(counts).map(([k, v]) => `
+          <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-base font-bold font-mono text-white">${v}</div>
+            <div class="text-[10px] text-slate-400">${k}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('stat-php-funcs').textContent = phpStats.functions.length;
+        document.getElementById('stat-php-vars').textContent = phpStats.variables.size;
+        document.getElementById('stat-php-func-list').innerHTML = phpStats.functions.length
+          ? phpStats.functions.map(f => `<span class="px-2 py-0.5 rounded text-xs font-mono bg-violet-950 text-violet-300 border border-violet-800">${f}()</span>`).join('')
+          : '<span class="text-xs text-slate-500">None</span>';
+        document.getElementById('stat-php-var-list').innerHTML = phpStats.variables.size
+          ? [...phpStats.variables.entries()].map(([v, c]) => `<span class="px-2 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-300">${v} ×${c}</span>`).join('')
+          : '<span class="text-xs text-slate-500">None</span>';
+
+        document.getElementById('stat-dom-total').textContent = domStats.totalElements;
+        document.getElementById('stat-dom-depth').textContent = domStats.maxDepth;
+        document.getElementById('stat-dom-tree').textContent = domStats.treeLines.join('\n');
+
+        document.getElementById('stat-css-rules').textContent = cssStats.ruleCount;
+        document.getElementById('stat-css-important').textContent = cssStats.importantCount;
+        document.getElementById('stat-css-colors').innerHTML = cssStats.colors.size
+          ? [...cssStats.colors].map(h => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono bg-slate-800"><span class="w-3 h-3 rounded-sm" style="background:${h}"></span>${h}</span>`).join('')
+          : '<span class="text-xs text-slate-500">None</span>';
+
+        document.getElementById('stat-js-funcs').textContent = jsStats.functions.length;
+        document.getElementById('stat-jq-calls').textContent = jsStats.jqueryCalls;
+        document.getElementById('stat-jq-selector-list').innerHTML = jsStats.selectors.size
+          ? [...jsStats.selectors.entries()].map(([s, c]) => `<span class="px-2 py-0.5 rounded text-xs font-mono bg-amber-950 text-amber-300 border border-amber-800">$('${s}') ×${c}</span>`).join('')
+          : '<span class="text-xs text-slate-500">None</span>';
+      }
+
+      function updatePreview(code, lang) {
+        if (lang === 'html') {
+          // Strip <?php ... ?> for safe client-side preview
+          const safeHtml = code.replace(/<\?(?:php|=)?[\s\S]*?(\?>|$)/gi, '');
+          previewIframe.srcdoc = safeHtml;
+          document.getElementById('preview-context-label').textContent = 'Sandboxed HTML/CSS/JS Preview (PHP stripped)';
+        } else if (lang === 'css') {
+          previewIframe.srcdoc = `<!DOCTYPE html><html><head><style>${code}</style></head><body style="padding:20px;font-family:sans-serif"><div id="header" class="card"><h1>CSS Preview</h1><button class="btn">Sample Button</button></div></body></html>`;
+          document.getElementById('preview-context-label').textContent = 'CSS Sandbox Preview';
+        } else if (lang === 'js') {
+          previewIframe.srcdoc = `<!DOCTYPE html><html><head><script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script></head><body style="background:#0f172a;color:#e2e8f0;font-family:monospace;padding:16px"><div>JS/jQuery Sandbox Loaded</div><div class="banner"></div><ul class="list"></ul><button class="btn">Test Button</button><script>${code}<\/script></body></html>`;
+          document.getElementById('preview-context-label').textContent = 'JS/jQuery Sandbox Preview';
+        } else {
+          previewIframe.srcdoc = `<!DOCTYPE html><html><body style="background:#0f172a;color:#cbd5e1;font-family:sans-serif;padding:24px"><h3>PHP Static Analysis Mode</h3><p>PHP executes on a server and is not executed inside the browser sandbox. Inspect all security, deprecation, and syntax diagnostics in the <strong>Issues</strong> tab.</p></body></html>`;
+          document.getElementById('preview-context-label').textContent = 'PHP (Static Analysis Only)';
+        }
+      }
+
+      // Tabs Navigation (Desktop & Mobile)
+      function switchRightPanel(name) {
+        document.getElementById('panel-issues').classList.toggle('hidden', name !== 'issues');
+        document.getElementById('panel-preview').classList.toggle('hidden', name !== 'preview');
+        document.getElementById('panel-stats').classList.toggle('hidden', name !== 'stats');
+        document.querySelectorAll('.right-tab').forEach(b => {
+          const active = b.getAttribute('data-rtab') === name;
+          b.className = active
+            ? 'right-tab px-3 py-2 text-xs font-semibold border-b-2 border-indigo-400 text-indigo-400 flex items-center gap-1.5 cursor-pointer'
+            : 'right-tab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 cursor-pointer';
+        });
+      }
+
+      function switchMobileTab(name) {
+        const paneEditor = document.getElementById('pane-editor');
+        const paneResults = document.getElementById('pane-results');
+        if (name === 'editor') {
+          paneEditor.classList.remove('hidden');
+          paneResults.classList.add('hidden');
+        } else {
+          paneEditor.classList.add('hidden');
+          paneResults.classList.remove('hidden');
+          paneResults.classList.add('flex');
+          switchRightPanel(name);
+        }
+        document.querySelectorAll('.mob-tab').forEach(b => {
+          const active = b.getAttribute('data-mobtab') === name;
+          b.classList.toggle('text-indigo-400', active);
+          b.classList.toggle('font-semibold', active);
+          b.classList.toggle('text-slate-400', !active);
+        });
+      }
+
+      document.querySelectorAll('.right-tab').forEach(b => b.addEventListener('click', () => switchRightPanel(b.getAttribute('data-rtab'))));
+      document.querySelectorAll('.mob-tab').forEach(b => b.addEventListener('click', () => switchMobileTab(b.getAttribute('data-mobtab'))));
+
+      // Mode Tabs
+      document.querySelectorAll('.mode-tab').forEach(b => {
+        b.addEventListener('click', () => {
+          explicitMode = b.getAttribute('data-mode');
+          document.querySelectorAll('.mode-tab').forEach(t => {
+            t.className = t === b
+              ? 'mode-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer shrink-0'
+              : 'mode-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 transition cursor-pointer shrink-0';
+          });
+          runValidation();
+        });
+      });
+
+      // Filters
+      document.querySelectorAll('.sev-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          filterSeverity = p.getAttribute('data-severity');
+          document.querySelectorAll('.sev-pill').forEach(x => x.className = 'sev-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 cursor-pointer');
+          p.className = 'sev-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white cursor-pointer';
+          renderIssues();
+        });
+      });
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          filterCategory = p.getAttribute('data-category');
+          document.querySelectorAll('.cat-pill').forEach(x => x.className = 'cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 cursor-pointer');
+          p.className = 'cat-pill px-2 py-1 rounded-md text-[11px] font-semibold bg-indigo-950 text-indigo-300 border border-indigo-800 cursor-pointer';
+          renderIssues();
+        });
+      });
+
+      // File Upload / Save / Controls
+      document.getElementById('btn-upload').addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          textarea.value = ev.target.result || '';
+          currentFilename = f.name;
+          activeFilenameEl.textContent = currentFilename;
+          updateGutter();
+          runValidation();
+          showToast(`Loaded "${f.name}"`, 'success');
+        };
+        r.readAsText(f);
+      });
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btn-save').addEventListener('click', () => {
+        triggerDownload(currentFilename || 'validated-code.txt', textarea.value, 'text/plain;charset=utf-8');
+        showToast(`Saved "${currentFilename}"`, 'success');
+      });
+
+      document.getElementById('btn-check').addEventListener('click', () => {
+        runValidation();
+        if (window.innerWidth < 1024) switchMobileTab('issues');
+        showToast('Validation complete', 'success');
+      });
+
+      document.getElementById('btn-format').addEventListener('click', () => {
+        textarea.value = formatCode(textarea.value, activeLang);
+        updateGutter();
+        runValidation();
+        showToast('Code formatted', 'success');
+      });
+
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        textarea.select();
+        document.execCommand('copy');
+        window.getSelection().removeAllRanges();
+        showToast('Copied to clipboard', 'success');
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        textarea.value = '';
+        updateGutter();
+        runValidation();
+        showToast('Editor cleared', 'info');
+      });
+
+      sampleSelect.addEventListener('change', (e) => {
+        const tpl = SAMPLE_TEMPLATES[e.target.value];
+        if (!tpl) return;
+        textarea.value = tpl.code;
+        currentFilename = tpl.filename;
+        activeFilenameEl.textContent = tpl.filename;
+        explicitMode = tpl.mode;
+        updateGutter();
+        runValidation();
+        showToast(`Loaded "${tpl.filename}"`, 'info');
+      });
+
+      document.getElementById('btn-vp-desktop').addEventListener('click', () => previewIframe.style.width = '100%');
+      document.getElementById('btn-vp-mobile').addEventListener('click', () => previewIframe.style.width = '375px');
+      document.getElementById('btn-refresh-preview').addEventListener('click', () => updatePreview(textarea.value, activeLang));
+
+      textarea.addEventListener('input', () => {
+        updateGutter();
+        updateCursor();
+        if (document.getElementById('auto-check-toggle').checked) {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(runValidation, 250);
+        }
+      });
+      textarea.addEventListener('click', updateCursor);
+      textarea.addEventListener('keyup', updateCursor);
+
+      // APK / PWA Modal Controls
+      const apkModal = document.getElementById('apk-modal');
+      document.getElementById('btn-open-apk-modal').addEventListener('click', () => {
+        apkModal.classList.remove('hidden');
+        apkModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-apk-modal').addEventListener('click', () => {
+        apkModal.classList.add('hidden');
+        apkModal.classList.remove('flex');
+      });
+      apkModal.addEventListener('click', (e) => {
+        if (e.target === apkModal) {
+          apkModal.classList.add('hidden');
+          apkModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('btn-pwa-install').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          showToast('PWA installation triggered', 'success');
+        } else {
+          showToast('Use Chrome menu ⋮ → "Install app" / "Add to Home screen"', 'info');
+        }
+      });
+
+      document.getElementById('btn-dl-standalone-html').addEventListener('click', () => {
+        triggerDownload('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
+        showToast('Downloaded index.html', 'success');
+      });
+
+      document.getElementById('btn-dl-manifest').addEventListener('click', () => {
+        const manifest = JSON.stringify({
+          name: 'CodeGuard Pro — Full-Stack Code Validator',
+          short_name: 'CodeGuard',
+          start_url: './index.html',
+          display: 'standalone',
+          background_color: '#0b0f19',
+          theme_color: '#6366f1',
+          orientation: 'any'
+        }, null, 2);
+        triggerDownload('manifest.json', manifest, 'application/manifest+json;charset=utf-8');
+        showToast('Downloaded manifest.json', 'success');
+      });
+
+      document.getElementById('btn-dl-sw').addEventListener('click', () => {
+        const sw = `const CACHE = 'codeguard-pro-v1';\nself.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html']))));\nself.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));\n`;
+        triggerDownload('sw.js', sw, 'application/javascript;charset=utf-8');
+        showToast('Downloaded sw.js', 'success');
+      });
+
+      // Initialize default Full-Stack PHP sample
+      const init = SAMPLE_TEMPLATES['fullstack-php'];
+      textarea.value = init.code;
+      currentFilename = init.filename;
+      activeFilenameEl.textContent = init.filename;
+      updateGutter();
+      updateCursor();
+      runValidation();
+    });
+  </script>
+
+</body></html>

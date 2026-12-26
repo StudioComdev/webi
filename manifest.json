@@ -1,0 +1,9 @@
+{
+  "name": "CodeGuard Pro — Full-Stack Code Validator",
+  "short_name": "CodeGuard",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#6366f1",
+  "orientation": "any"
+}
